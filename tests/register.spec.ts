@@ -1,31 +1,90 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page';
-import { Navbar} from '../pages/navbar'
+import { Navbar } from '../pages/navbar'
+
+import { DashPage } from '../pages/dash.page'
 
 import { faker } from '@faker-js/faker'
 
-test('deve cadastrar uma nova missão', async ({ page }) => {
+import { RegisterPage } from '../pages/register.page'
+import { Toast } from '../pages/toast'
 
-  const loginPage = new LoginPage(page)
-  const navbar = new Navbar(page)
+import { Mission } from '../support/mission'
 
+let loginPage: LoginPage
+let dashPage: DashPage
+let registerPage: RegisterPage
+let navbar: Navbar
+let toast: Toast
+
+test.beforeEach(async ({ page }) => {
+  loginPage = new LoginPage(page)
+  dashPage = new DashPage(page)
+  registerPage = new RegisterPage(page)
+
+  navbar = new Navbar(page)
+  toast = new Toast(page)
+  //    await loginPage.goto()
   loginPage.goto()
   loginPage.login('buzz@lunarpass.dev', 'pwd123')
-//  await page.waitForTimeout(10_000) //nao use como estratégia 
-  await expect(navbar.logout).toBeVisible({timeout: 10_000})
 
-  await page.getByRole('link', { name: 'Nova missão' }).click();
-  await expect(page.getByRole('heading', { name: 'Programar missão'})).toBeVisible()
+})
 
-  const sessionId = 'LP-' + faker.string.alphanumeric({length: { min: 5, max: 5}, casing:'upper'})
+test('deve cadastrar uma nova missão', async ({ page }) => {
 
-  await page.getByRole('textbox', { name: 'ID da missão' }).fill(sessionId);
-  await page.getByRole('textbox', { name: 'Foguete' }).fill('Nave2');
-  await page.getByLabel('Base lunar').selectOption('aurora');
-  await page.getByRole('textbox', { name: 'Data de partida' }).fill('2027-01-07');
-  await expect(page.getByTestId('mission-form-return-date')).toContainText('14 de jan. de 2027');
+  const mission: Mission = {
+    id: 'LP-' + faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
+    rocket: 'Starship',
+    lunarBase: 'aurora',
+    departureDate: '2027-01-07',
+    returnDate: '14 de jan. de 2027',
+    price: '1000'
+  }
 
-  await page.getByRole('spinbutton', { name: 'Preço por passagem (USD)' }).fill('32000');
-  await page.getByRole('button', { name: 'Salvar missão' }).click();
-  await expect(page.getByRole('listitem')).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
+  // const loginPage = new LoginPage(page)
+  // const registerPage = new RegisterPage(page)
+  // const dashPage = new DashPage(page)
+  // const navbar = new Navbar(page)
+  // const toast = new Toast(page)
+
+  // loginPage.goto()
+  // loginPage.login('buzz@lunarpass.dev', 'pwd123')
+  //  await page.waitForTimeout(10_000) //nao use como estratégia 
+  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+
+  await dashPage.addButton.click()
+  await expect(registerPage.title).toBeVisible()
+  await registerPage.submit(mission)
+
+  await expect(toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
+});
+
+
+test('não deve cadastrar com código de missão incorreto', async ({ page }) => {
+
+  const mission: Mission = {
+    id: faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
+    rocket: 'Starship',
+    lunarBase: 'aurora',
+    departureDate: '2027-01-07',
+    returnDate: '14 de jan. de 2027',
+    price: '1000'
+  }
+
+  // const loginPage = new LoginPage(page)
+  // const registerPage = new RegisterPage(page)
+  // const dashPage = new DashPage(page)
+  // const navbar = new Navbar(page)
+  // const toast = new Toast(page)
+
+  // loginPage.goto()
+  // loginPage.login('buzz@lunarpass.dev', 'pwd123')
+  //  await page.waitForTimeout(10_000) //nao use como estratégia 
+  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+
+  await dashPage.addButton.click()
+  await expect(registerPage.title).toBeVisible()
+  await registerPage.submit(mission)
+
+  await expect(registerPage.alert).toContainText('Use o formato LP-0000')
 });
