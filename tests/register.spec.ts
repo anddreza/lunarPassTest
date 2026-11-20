@@ -88,3 +88,33 @@ test('não deve cadastrar com código de missão incorreto', async ({ page }) =>
 
   await expect(registerPage.alert).toContainText('Use o formato LP-0000')
 });
+
+
+test('não deve cadastrar com código duplicado', async ({ page }) => {
+
+  const mission: Mission = {
+    id: faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
+    rocket: 'Starship',
+    lunarBase: 'aurora',
+    departureDate: '2027-01-07',
+    returnDate: '14 de jan. de 2027',
+    price: '1000'
+  }
+
+  // const loginPage = new LoginPage(page)
+  // const registerPage = new RegisterPage(page)
+  // const dashPage = new DashPage(page)
+  // const navbar = new Navbar(page)
+  // const toast = new Toast(page)
+
+  // loginPage.goto()
+  // loginPage.login('buzz@lunarpass.dev', 'pwd123')
+  //  await page.waitForTimeout(10_000) //nao use como estratégia 
+  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+
+  await dashPage.addButton.click()
+  await expect(registerPage.title).toBeVisible()
+  await registerPage.submit(mission)
+
+  await expect(registerPage.alert).toContainText('Use o formato LP-0000')
+});
