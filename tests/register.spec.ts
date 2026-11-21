@@ -11,6 +11,14 @@ import { Toast } from '../pages/toast'
 
 import { Mission } from '../support/mission'
 
+import {
+    insertMission,
+    deleteMission,
+    deleteReservation,
+    deleteTicket
+} from '../support/db'
+
+
 let loginPage: LoginPage
 let dashPage: DashPage
 let registerPage: RegisterPage
@@ -93,7 +101,7 @@ test('não deve cadastrar com código de missão incorreto', async ({ page }) =>
 test('não deve cadastrar com código duplicado', async ({ page }) => {
 
   const mission: Mission = {
-    id: faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
+    id: 'LP-DUP01',
     rocket: 'Starship',
     lunarBase: 'aurora',
     departureDate: '2027-01-07',
@@ -101,20 +109,16 @@ test('não deve cadastrar com código duplicado', async ({ page }) => {
     price: '1000'
   }
 
-  // const loginPage = new LoginPage(page)
-  // const registerPage = new RegisterPage(page)
-  // const dashPage = new DashPage(page)
-  // const navbar = new Navbar(page)
-  // const toast = new Toast(page)
+  await deleteReservation(mission.id)
+  await deleteTicket(mission.id)
+  await deleteMission(mission.id)
+  await insertMission(mission.id)
 
-  // loginPage.goto()
-  // loginPage.login('buzz@lunarpass.dev', 'pwd123')
-  //  await page.waitForTimeout(10_000) //nao use como estratégia 
   await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
 
   await dashPage.addButton.click()
   await expect(registerPage.title).toBeVisible()
   await registerPage.submit(mission)
 
-  await expect(registerPage.alert).toContainText('Use o formato LP-0000')
+  await expect(registerPage.alert).toContainText('Já existe uma missão com este ID.')
 });
