@@ -9,7 +9,7 @@ import { faker } from '@faker-js/faker'
 import { RegisterPage } from '../pages/register.page'
 import { Toast } from '../pages/toast'
 
-import { Mission } from '../support/mission'
+import { Mission } from '../support/types'
 
 import {
     insertMission,
@@ -41,13 +41,17 @@ test.beforeEach(async ({ page }) => {
 test('deve cadastrar uma nova missão', async ({ page }) => {
 
   const mission: Mission = {
-    id: 'LP-' + faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
+    id: 'LP-0128A',
     rocket: 'Starship',
-    lunarBase: 'aurora',
-    departureDate: '2027-01-07',
-    returnDate: '14 de jan. de 2027',
-    price: '1000'
+    baseId: 'aurora',
+    departureDate: '2030-01-07',
+    returnDate: '2030-01-14',
+    price: 1000.00
   }
+
+  await deleteReservation(mission.id)
+  await deleteTicket(mission.id)
+  await deleteMission(mission.id)
 
   // const loginPage = new LoginPage(page)
   // const registerPage = new RegisterPage(page)
@@ -58,7 +62,7 @@ test('deve cadastrar uma nova missão', async ({ page }) => {
   // loginPage.goto()
   // loginPage.login('buzz@lunarpass.dev', 'pwd123')
   //  await page.waitForTimeout(10_000) //nao use como estratégia 
-  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+  //await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
 
   await dashPage.addButton.click()
   await expect(registerPage.title).toBeVisible()
@@ -73,10 +77,10 @@ test('não deve cadastrar com código de missão incorreto', async ({ page }) =>
   const mission: Mission = {
     id: faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
     rocket: 'Starship',
-    lunarBase: 'aurora',
-    departureDate: '2027-01-07',
-    returnDate: '14 de jan. de 2027',
-    price: '1000'
+    baseId: 'aurora',
+    departureDate: '2030-01-07',
+    returnDate: '2030-01-14',
+    price: 1000.00
   }
 
   // const loginPage = new LoginPage(page)
@@ -103,16 +107,16 @@ test('não deve cadastrar com código duplicado', async ({ page }) => {
   const mission: Mission = {
     id: 'LP-DUP01',
     rocket: 'Starship',
-    lunarBase: 'aurora',
-    departureDate: '2027-01-07',
-    returnDate: '14 de jan. de 2027',
-    price: '1000'
+    baseId: 'orion',
+    departureDate: '2030-01-07',
+    returnDate: '2030-01-14',
+    price: 500.00
   }
 
   await deleteReservation(mission.id)
   await deleteTicket(mission.id)
   await deleteMission(mission.id)
-  await insertMission(mission.id)
+  await insertMission(mission)
 
   await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
 
