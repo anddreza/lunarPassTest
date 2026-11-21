@@ -15,7 +15,8 @@ import {
     insertMission,
     deleteMission,
     deleteReservation,
-    deleteTicket
+    deleteTicket,
+    cleanMission
 } from '../support/db'
 
 
@@ -49,10 +50,7 @@ test('deve cadastrar uma nova missão', async ({ page }) => {
     price: 1000.00
   }
 
-  await deleteReservation(mission.id)
-  await deleteTicket(mission.id)
-  await deleteMission(mission.id)
-
+  await cleanMission(mission)
   // const loginPage = new LoginPage(page)
   // const registerPage = new RegisterPage(page)
   // const dashPage = new DashPage(page)
