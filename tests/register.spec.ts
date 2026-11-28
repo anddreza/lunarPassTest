@@ -1,42 +1,40 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../pages/login.page';
-import { Navbar } from '../pages/navbar'
+import { test, expect } from '../support';
+// import { LoginPage } from '../pages/login.page';
+// import { Navbar } from '../pages/navbar'
 
-import { DashPage } from '../pages/dash.page'
+// import { DashPage } from '../pages/dash.page'
 
 import { faker } from '@faker-js/faker'
 
-import { RegisterPage } from '../pages/register.page'
-import { Toast } from '../pages/toast'
+// import { RegisterPage } from '../pages/register.page'
+// import { Toast } from '../pages/toast'
 
 import { Mission } from '../support/types'
 
-import {
-    cleanAndInsertMission,
-    cleanMission
-} from '../support/db'
+import { cleanAndInsertMission, cleanMission } from '../support/db'
 
 
-let loginPage: LoginPage
-let dashPage: DashPage
-let registerPage: RegisterPage
-let navbar: Navbar
-let toast: Toast
+// let loginPage: LoginPage
+// let dashPage: DashPage
+// let registerPage: RegisterPage
+// let navbar: Navbar
+// let toast: Toast
 
-test.beforeEach(async ({ page }) => {
-  loginPage = new LoginPage(page)
-  dashPage = new DashPage(page)
-  registerPage = new RegisterPage(page)
+test.beforeEach(async ({ app }) => {
+  // loginPage = new LoginPage(page)
+  // dashPage = new DashPage(page)
+  // registerPage = new RegisterPage(page)
 
-  navbar = new Navbar(page)
-  toast = new Toast(page)
+  // navbar = new Navbar(page)
+  // toast = new Toast(page)
   //    await loginPage.goto()
-  loginPage.goto()
-  loginPage.login('buzz@lunarpass.dev', 'pwd123')
+  await app.loginPage.goto()
+  await app.loginPage.login('buzz@lunarpass.dev', 'pwd123')
+
 
 })
 
-test('deve cadastrar uma nova missão', async ({ page }) => {
+test('deve cadastrar uma nova missão', async ({ app }) => {
 
   const mission: Mission = {
     id: 'LP-0128A',
@@ -59,15 +57,15 @@ test('deve cadastrar uma nova missão', async ({ page }) => {
   //  await page.waitForTimeout(10_000) //nao use como estratégia 
   //await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
 
-  await dashPage.addButton.click()
-  await expect(registerPage.title).toBeVisible()
-  await registerPage.submit(mission)
+  await app.dashPage.addButton.click()
+  await expect(app.registerPage.title).toBeVisible()
+  await app.registerPage.submit(mission)
 
-  await expect(toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
+  await expect(app.toast.message).toContainText('A nova missão foi adicionada ao catálogo e já está disponível para reservas.')
 });
 
 
-test('não deve cadastrar com código de missão incorreto', async ({ page }) => {
+test('não deve cadastrar com código de missão incorreto', async ({ app }) => {
 
   const mission: Mission = {
     id: faker.string.alphanumeric({ length: { min: 5, max: 5 }, casing: 'upper' }),
@@ -87,17 +85,17 @@ test('não deve cadastrar com código de missão incorreto', async ({ page }) =>
   // loginPage.goto()
   // loginPage.login('buzz@lunarpass.dev', 'pwd123')
   //  await page.waitForTimeout(10_000) //nao use como estratégia 
-  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+  await expect(app.navbar.logout).toBeVisible({ timeout: 10_000 })
 
-  await dashPage.addButton.click()
-  await expect(registerPage.title).toBeVisible()
-  await registerPage.submit(mission)
+  await app.dashPage.addButton.click()
+  await expect(app.registerPage.title).toBeVisible()
+  await app.registerPage.submit(mission)
 
-  await expect(registerPage.alert).toContainText('Use o formato LP-0000')
+  await expect(app.registerPage.alert).toContainText('Use o formato LP-0000')
 });
 
 
-test('não deve cadastrar com código duplicado', async ({ page }) => {
+test('não deve cadastrar com código duplicado', async ({ app }) => {
 
   const mission: Mission = {
     id: 'LP-DUP01',
@@ -109,11 +107,11 @@ test('não deve cadastrar com código duplicado', async ({ page }) => {
   }
 
   await cleanAndInsertMission(mission)
-  await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
+  await expect(app.navbar.logout).toBeVisible({ timeout: 10_000 })
 
-  await dashPage.addButton.click()
-  await expect(registerPage.title).toBeVisible()
-  await registerPage.submit(mission)
+  await app.dashPage.addButton.click()
+  await expect(app.registerPage.title).toBeVisible()
+  await app.registerPage.submit(mission)
 
-  await expect(registerPage.alert).toContainText('Já existe uma missão com este ID.')
+  await expect(app.registerPage.alert).toContainText('Já existe uma missão com este ID.')
 });
