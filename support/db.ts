@@ -10,7 +10,7 @@ interface Database {
 
 const dialect = new PostgresDialect({
     pool: new Pool({
-        connectionString: [dado_sensivel]
+        connectionString: '[CONEXAO_SUA]',
         ssl: { rejectUnauthorized: false }
     })
 })
@@ -21,10 +21,15 @@ export const db = new Kysely<Database>({
 })
 
 export async function cleanMission(mission: Mission){
-
   await deleteReservation(mission.id)
   await deleteTicket(mission.id)
   await deleteMission(mission.id)
+
+}
+
+export async function cleanAndInsertMission(mission: Mission){
+  await cleanMission(mission)
+  await insertMission(mission)
 
 }
 

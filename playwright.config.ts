@@ -32,6 +32,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
+    screenshot: 'off'
   },
 
   /* Configure projects for major browsers */
@@ -41,10 +42,9 @@ export default defineConfig({
       use: {
         baseURL: 'http://localhost:3000',
         ...devices['Desktop Chrome'],
-        launchOptions: {
-          executablePath:
-            '/home/andreza/playwright-browser/chrome-linux64/chrome',
-        },
+        // launchOptions: {
+        //   executablePath:
+        // },
       },
     },
 
