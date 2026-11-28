@@ -12,10 +12,7 @@ import { Toast } from '../pages/toast'
 import { Mission } from '../support/types'
 
 import {
-    insertMission,
-    deleteMission,
-    deleteReservation,
-    deleteTicket,
+    cleanAndInsertMission,
     cleanMission
 } from '../support/db'
 
@@ -111,11 +108,7 @@ test('não deve cadastrar com código duplicado', async ({ page }) => {
     price: 500.00
   }
 
-  await deleteReservation(mission.id)
-  await deleteTicket(mission.id)
-  await deleteMission(mission.id)
-  await insertMission(mission)
-
+  await cleanAndInsertMission(mission)
   await expect(navbar.logout).toBeVisible({ timeout: 10_000 })
 
   await dashPage.addButton.click()
