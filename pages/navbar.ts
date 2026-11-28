@@ -12,3 +12,4 @@ export class Navbar {
 
 }
 
+//Faça uma analise na estrutura do meu teste. O que eu quero e entender como podemos flexibilizar o uso da camada de page objects criando uma extensao do função "test" do playwright
